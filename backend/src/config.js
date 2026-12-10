@@ -17,7 +17,7 @@ export const config = {
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   apiPublicOrigin: process.env.API_PUBLIC_ORIGIN || `http://localhost:${Number(process.env.PORT || 4000)}`,
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
 };
 
 if (process.env.NODE_ENV === 'production' && config.jwtSecret.length < 32) {

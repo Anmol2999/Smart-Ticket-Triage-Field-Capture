@@ -16,7 +16,7 @@ Issue and incident triage project based on `Smart_Ticket_Triage_Assessment.pdf`.
 
 ## Backend quick start
 
-Requirements: Node.js 20+, npm, and a Gemini API key for live AI triage. The default `gemini-2.5-flash` model is [available on Google's free tier](https://ai.google.dev/gemini-api/docs/pricing), subject to your project's [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+Requirements: Node.js 20+, npm, and a Gemini API key for live AI triage. The default `gemini-3.5-flash-lite` model is [available on Google's free tier](https://ai.google.dev/gemini-api/docs/pricing), subject to your project's [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
 
 ```powershell
 cd backend
@@ -26,7 +26,7 @@ Copy-Item .env.example .env
 
 On Windows, npm may fail to run `better-sqlite3`'s install script when the checkout path contains `&`. If that happens, map the project root to a temporary drive letter and run `npm install` from `T:\backend`, then remove the mapping with `subst T: /D`.
 
-Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Edit `backend/.env`: set a long random `JWT_SECRET`, set `GEMINI_API_KEY` to your key, and keep `GEMINI_MODEL=gemini-2.5-flash` unless you choose another available model. The remaining values work for local development. Initialize the demo accounts and SLA rules, then start the API:
+Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Edit `backend/.env`: set a long random `JWT_SECRET`, set `GEMINI_API_KEY` to your key, and keep `GEMINI_MODEL=gemini-3.5-flash-lite` unless you choose another available model. The remaining values work for local development. Initialize the demo accounts and SLA rules, then start the API:
 
 ```powershell
 npm run db:seed
@@ -126,4 +126,4 @@ Adjust `EXPO_PUBLIC_API_URL` in `mobile/.env` for the target: use `http://localh
 
 ## Local environment notes
 
-Dependencies are installed and lockfiles are present for all three modules. The native SQLite binding loaded successfully, the web production build passed, and Expo's local compatibility check passed. Local API verification passed for reporter ticket submission with an image, role restrictions, agent tool logging, manager approval, and reporter status updates. Live Gemini triage requires your key in `backend/.env`. Do not use the demo credentials or default configuration for production. Configure a private database, a strong secret, restrictive CORS, private or cloud image storage, and real account provisioning before deployment.
+Dependencies are installed and lockfiles are present for all three modules. The native SQLite binding loaded successfully, the web production build passed, and Expo's local compatibility check passed. Local API verification passed for reporter ticket submission with an image, role restrictions, agent tool logging, manager approval, and reporter status updates. A live Gemini triage check with an isolated temporary database passed: Gemini called the similar-ticket and SLA tools, staged a recommendation, and the manager approval endpoint succeeded. Do not use the demo credentials or default configuration for production. Configure a private database, a strong secret, restrictive CORS, private or cloud image storage, and real account provisioning before deployment.
