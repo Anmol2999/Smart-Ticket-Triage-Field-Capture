@@ -24,7 +24,7 @@ test('Gemini investigates, stages a recommendation, and records tool results', a
   globalThis.fetch = async (_url, options) => {
     const request = JSON.parse(options.body);
     requests.push(request);
-    assert.equal(options.headers['x-goog-api-key'], 'test-only-key');
+    assert.equal(new Headers(options.headers).get('x-goog-api-key'), 'test-only-key');
     const parts = requests.length === 1
       ? [
           { functionCall: { name: 'find_similar_tickets', args: { keywords: 'VPN login' } } },

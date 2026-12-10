@@ -93,7 +93,7 @@ function TicketCard({ ticket, token, refresh, notify }) {
     <div className="ticket-footer"><button className="trace-toggle" onClick={() => setTraceOpen((open) => !open)}><span className="trace-icon">⌘</span>{traceOpen ? 'Hide agent trace' : `Agent trace · ${ticket.agentLogs?.length || 0} steps`}<span className="tiny-chevron">{traceOpen ? '−' : '+'}</span></button>
       <div className="ticket-actions">
         {ticket.status === 'OPEN' && <button className="primary" disabled={busy} onClick={triage}>{busy ? 'Investigating…' : 'Run AI triage'} <span>✳</span></button>}
-        {needsDecision && <><button className="secondary" disabled={busy} onClick={() => decision('TRIAGED', ticket.proposedPriority || ticket.priority)}>Approve</button><button className="escalate" disabled={busy} onClick={() => decision('TRIAGED', 'HIGH')}>Escalate ↑</button><button className="quiet" disabled={busy} onClick={() => decision('RESOLVED', ticket.proposedPriority || ticket.priority)}>Resolve</button></>}
+        {needsDecision && <><button className="secondary" disabled={busy} onClick={() => decision('TRIAGED', ticket.proposedPriority || ticket.priority)}>Approve</button><button className="escalate" disabled={busy} onClick={() => decision('TRIAGED', 'HIGH')}>Approve &amp; Escalate ↑</button><button className="quiet" disabled={busy} onClick={() => decision('RESOLVED', ticket.proposedPriority || ticket.priority)}>Resolve</button></>}
         {approved && <><span className="resolved-label">✓ Manager reviewed · {ticket.priority}</span><button className="quiet" disabled={busy} onClick={() => decision('RESOLVED', ticket.priority)}>Resolve</button></>}
         {ticket.status === 'RESOLVED' && <span className="resolved-label">✓ Reviewed & resolved</span>}
       </div>

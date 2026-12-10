@@ -10,7 +10,7 @@ Issue and incident triage project based on `Smart_Ticket_Triage_Assessment.pdf`.
 - JWT authentication and role middleware for `REPORTER` and `MANAGER`.
 - Reporter can submit tickets and see their own ticket statuses. Manager can see all tickets and execution traces.
 - Image attachment upload (JPEG, PNG, WebP, GIF; maximum 10 MB).
-- Manager-only AI triage via the Gemini API and a multi-step function-tool loop. The agent tools search similar tickets, check a stored SLA policy, and stage a proposed decision.
+- Manager-only AI triage via Google's `@google/genai` Node.js SDK and a multi-step function-tool loop. The agent tools search similar tickets, check a stored SLA policy, and stage a proposed decision.
 - Each tool invocation and result is persisted. Triage only sets `TRIAGED`; a manager must explicitly approve, change priority, or resolve.
 - `GET /health` for a simple service health check.
 
@@ -110,20 +110,21 @@ Adjust `EXPO_PUBLIC_API_URL` in `mobile/.env` for the target: use `http://localh
 1. Start the backend, web console, and Expo app in three terminals. Make sure the backend has a valid `GEMINI_API_KEY` in `backend/.env`.
 2. Sign in to the mobile app as `reporter@example.com` / `Reporter123!`, submit an incident with a photo, and confirm it appears in the reporter's live feed as `OPEN`.
 3. Sign in to the web console as `manager@example.com` / `Manager123!`. The report appears in the field inbox with the attachment.
-4. Select **Run AI triage**. The backend calls the similar-ticket and SLA tools, passes their results back to Gemini, then stages a proposed decision. The UI shows the summary, priority, duplicate hint, and expandable trace for every tool call.
-5. Select **Approve**, **Escalate**, or **Resolve**. The reporter feed reflects the resulting status on its next refresh. The agent cannot take this final human action.
+4. Select **Run AI triage**. The backend calls the similar-ticket and SLA tools through the Gemini SDK, passes their results back to the model, then stages a proposed decision. The UI shows the summary, priority, duplicate hint, and expandable trace for every tool call.
+5. Select **Approve**, **Approve & Escalate**, or **Resolve**. The reporter feed reflects the resulting status on its next refresh. The agent cannot take this final human action.
 
 ## Submission checklist
 
 - [x] Node.js + Express + SQL backend, ticket and agent-log data models, JWT auth, and two-role access control.
 - [x] Required ticket submit, list, triage, and manager approval endpoints.
-- [x] Multi-step AI function-tool agent, similar-ticket search, SLA policy lookup, staged decision, and persisted tool trace.
+- [x] Multi-step AI function-tool agent using the official Gemini Node.js SDK, similar-ticket search, SLA policy lookup, staged decision, and persisted tool trace.
 - [x] React manager triage console with images, execution trace, and human review controls.
 - [x] Expo field reporter app with camera/gallery photo capture, ticket submission, and live status feed.
+- [x] Push the backend, web, and mobile source modules to the GitHub repository.
 - [x] Prepare a local walkthrough with module setup, environment configuration, and reporter-to-manager demonstration steps.
 - [x] Install dependencies in all three modules, verify the native SQLite binding, build the web app, and check Expo package compatibility.
-- [ ] Execute and record the end-to-end live demonstration after `GEMINI_API_KEY` is set.
+- [ ] Perform the assessment's live device walkthrough: submit a ticket with a photo from the mobile app, run triage and inspect the trace in the web dashboard, then approve it as a manager. The isolated live API check below verifies the backend path but does not replace a demonstration on the phone and dashboard.
 
 ## Local environment notes
 
-Dependencies are installed and lockfiles are present for all three modules. The native SQLite binding loaded successfully, the web production build passed, and Expo's local compatibility check passed. Local API verification passed for reporter ticket submission with an image, role restrictions, agent tool logging, manager approval, and reporter status updates. A live Gemini triage check with an isolated temporary database passed: Gemini called the similar-ticket and SLA tools, staged a recommendation, and the manager approval endpoint succeeded. Do not use the demo credentials or default configuration for production. Configure a private database, a strong secret, restrictive CORS, private or cloud image storage, and real account provisioning before deployment.
+Dependencies are installed and lockfiles are present for all three modules. The native SQLite binding loaded successfully, the web production build passed, and Expo's local compatibility check passed. Local API verification passed for role restrictions and reporter status updates. A live Gemini SDK check with an isolated temporary database passed: PNG upload and authenticated retrieval, similar-ticket search, SLA lookup, staged `HIGH` recommendation, persisted tool trace, manager approval, and updated reporter status. Do not use the demo credentials or default configuration for production. Configure a private database, a strong secret, restrictive CORS, private or cloud image storage, and real account provisioning before deployment.

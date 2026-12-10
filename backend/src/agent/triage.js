@@ -1,3 +1,4 @@
+import { ApiError, GoogleGenAI } from '@google/genai';
 import { config } from '../config.js';
 import { db } from '../db.js';
 import { agentTools, runTool, recordAgentError, recordToolFailure } from './tools.js';
@@ -7,31 +8,28 @@ const INVESTIGATION_TOOLS = ['find_similar_tickets', 'check_sla_policy'];
 const declarations = agentTools.map(({ name, description, parameters }) => ({
   name,
   description,
-  parameters: { ...parameters, additionalProperties: undefined },
+  parametersJsonSchema: parameters,
 }));
 
-async function generateContent(contents, instructions, allowedNames) {
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.geminiApiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: instructions }] },
+async function generateContent(client, contents, instructions, allowedNames) {
+  let response;
+  try {
+    response = await client.models.generateContent({
+      model: config.geminiModel,
       contents,
-      tools: [{ functionDeclarations: declarations.filter(({ name }) => allowedNames.includes(name)) }],
-      toolConfig: { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: allowedNames } },
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(body.error?.message || `Gemini API request failed (${response.status}).`);
-    error.status = response.status;
-    error.provider = 'gemini';
+      config: {
+        systemInstruction: instructions,
+        tools: [{ functionDeclarations: declarations.filter(({ name }) => allowedNames.includes(name)) }],
+        toolConfig: { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: allowedNames } },
+      },
+    });
+  } catch (error) {
+    if (error instanceof ApiError) error.provider = 'gemini';
     throw error;
   }
-  const content = body.candidates?.[0]?.content;
+  const content = response.candidates?.[0]?.content;
   if (!content?.parts?.length) throw new Error('Gemini returned no tool calls or text.');
-  return { content, responseId: body.responseId };
+  return { content, responseId: response.responseId };
 }
 
 export async function triageTicket(ticketId) {
@@ -39,6 +37,7 @@ export async function triageTicket(ticketId) {
   const ticket = db.prepare('SELECT id, title, description, status FROM tickets WHERE id = ?').get(ticketId);
   if (!ticket) throw new Error('Ticket not found.');
   if (ticket.status === 'RESOLVED') throw new Error('Resolved tickets cannot be triaged.');
+  const client = new GoogleGenAI({ apiKey: config.geminiApiKey, httpOptions: { timeout: 60000, fetch: globalThis.fetch } });
 
   const instructions = [
     'You are an issue triage assistant. Use the available tools to investigate the ticket before making a decision.',
@@ -55,7 +54,7 @@ export async function triageTicket(ticketId) {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
       const remaining = INVESTIGATION_TOOLS.filter((name) => !investigated.has(name));
       const allowedNames = remaining.length ? remaining : ['stage_triage_decision'];
-      const result = await generateContent(contents, instructions, allowedNames);
+      const result = await generateContent(client, contents, instructions, allowedNames);
       responseId = result.responseId;
       const calls = result.content.parts.filter((part) => part.functionCall).map((part) => part.functionCall);
       if (!calls.length) throw new Error('Gemini returned without calling a required triage tool.');
