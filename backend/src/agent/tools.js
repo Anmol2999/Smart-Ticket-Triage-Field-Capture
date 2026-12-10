@@ -70,6 +70,9 @@ export function runTool(ticketId, toolName, input, { allowStage = true } = {}) {
 
   if (toolName === 'stage_triage_decision') {
     if (input.ticket_id !== ticketId) throw new Error('Agent cannot stage a different ticket.');
+    if (!['LOW', 'MEDIUM', 'HIGH'].includes(input.priority) || typeof input.summary !== 'string' || !input.summary.trim() || typeof input.is_duplicate !== 'boolean') {
+      throw new Error('Invalid triage decision arguments.');
+    }
     if (!allowStage) {
       return persistLog(ticketId, toolName, input, { staged: false, error: 'Run similar-ticket search and SLA lookup first, then stage the decision in a later tool-calling step.' });
     }

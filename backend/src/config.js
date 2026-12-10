@@ -16,8 +16,8 @@ export const config = {
   uploadDir: resolveFromBackend(process.env.UPLOAD_DIR, './uploads'),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   apiPublicOrigin: process.env.API_PUBLIC_ORIGIN || `http://localhost:${Number(process.env.PORT || 4000)}`,
-  openAiApiKey: process.env.OPENAI_API_KEY || '',
-  openAiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
 };
 
 if (process.env.NODE_ENV === 'production' && config.jwtSecret.length < 32) {
