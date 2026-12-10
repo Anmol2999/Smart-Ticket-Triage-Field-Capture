@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Fieldnotes Reporter",
+    "slug": "fieldnotes-reporter",
+    "scheme": "fieldnotes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.fieldnotes.reporter" },
+    "android": { "package": "com.fieldnotes.reporter" },
+    "plugins": [
+      ["expo-image-picker", { "photosPermission": "Attach an incident photo to your field report.", "cameraPermission": "Take a photo to include with your field report.", "microphonePermission": false }],
+      "expo-secure-store"
+    ]
+  }
+}
